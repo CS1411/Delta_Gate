@@ -7,6 +7,17 @@
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot -Parent
+
+# Refuse while a Delta Gate server is running. It holds the database and backend\.venv open; resetting
+# underneath it once left the venv half-deleted (no packages) and the workbook unregistered.
+$running = Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" |
+    Where-Object { $_.CommandLine -match 'deltagate\.(mcp_server|api)' }
+if ($running) {
+    Write-Output 'A Delta Gate server is still running, so nothing was reset:'
+    $running | ForEach-Object { Write-Output ("  PID {0}: {1}" -f $_.ProcessId, $_.CommandLine) }
+    Write-Output 'Quit Claude Desktop completely (also from the system tray) and stop the API (Ctrl+C in its terminal), then run this again.'
+    exit 1
+}
 $targets = @(Join-Path $root 'store')
 if (Test-Path (Join-Path $root 'data')) {
     $targets += Get-ChildItem (Join-Path $root 'data') -Force | Where-Object Name -ne 'libreoffice_profile' | ForEach-Object FullName
