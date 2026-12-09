@@ -205,11 +205,13 @@ def main() -> None:
     try:
         server.run("stdio")
     finally:
-        store.drain()
+        # Session ends first: clients kill the server about 2 s after closing stdin, and LibreOffice runs can
+        # take longer. A run cut short leaves its version 'pending', which settle() turns into 'none' next start.
         conn = db.connect()
         for session_id in sorted(_sessions):
             gate.end_session(conn, session_id)
         conn.close()
+        store.drain()
 
 
 if __name__ == "__main__":
