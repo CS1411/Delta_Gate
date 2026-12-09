@@ -384,7 +384,7 @@ Nothing. Phase 2 is built, the Claude Desktop connection is confirmed, and `phas
 - **Ops are validated at the boundary:** one cell as `Sheet!A1`, the sheet must exist, `set_formula` must start with `=`, a value (also inside `append_row`) must not.
 - **`read_range`** returns the saved value of a formula; where the version has none (yet), the engine's value for cells it may compute, else null.
 - **The agent learns workbook ids from the error for an unknown id** (it lists the registered ones); there is no sixth tool.
-- **Session end** = the MCP server process exiting: each session it served gets a `session_end` entry and a checkpoint.
+- **Session end** = the MCP server process exiting: each session it served gets a `session_end` entry and a checkpoint. These are written before waiting on LibreOffice runs: MCP clients kill the server about 2 s after closing stdin, and the E2E check (LibreOffice on) lost both session checkpoints when the wait came first. A run cut short leaves its version `pending`, settled to `none` at the next server start.
 - **Runtime paths** come from `DELTAGATE_HOME` (default: repo root → `data/`, `store/`); `DELTAGATE_SOFFICE=off` disables LibreOffice. `config.soffice()` replaced the copy in the tests.
 - **`inr()` moved** from `cli.py` to `gate/policy.py` (the gate's reasons need it; the CLI imports it).
 - **`excel_resave.ps1` takes `-Files` and `-Sheets`** (defaults unchanged).
